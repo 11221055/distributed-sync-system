@@ -1,0 +1,77 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  lock1:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment:
+      REDIS_HOST: redis
+    command: ["python","-m","src.nodes.lock_manager","--id","n1","--port","8001","--peers","http://lock2:8002","http://lock3:8003"]
+    ports: ["8001:8001"]
+    depends_on: [redis]
+
+  lock2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment: { REDIS_HOST: redis }
+    command: ["python","-m","src.nodes.lock_manager","--id","n2","--port","8002","--peers","http://lock1:8001","http://lock3:8003"]
+    ports: ["8002:8002"]
+    depends_on: [redis]
+
+  lock3:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment: { REDIS_HOST: redis }
+    command: ["python","-m","src.nodes.lock_manager","--id","n3","--port","8003","--peers","http://lock1:8001","http://lock2:8002"]
+    ports: ["8003:8003"]
+    depends_on: [redis]
+
+  queue:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment: { REDIS_HOST: redis }
+    command: ["python","-m","src.nodes.queue_node","--id","q1","--port","9001","--ring","q1","q2","q3"]
+    ports: ["9001:9001"]
+    depends_on: [redis]
+
+  queue2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment: { REDIS_HOST: redis }
+    command: ["python","-m","src.nodes.queue_node","--id","q2","--port","9002","--ring","q1","q2","q3"]
+    ports: ["9002:9002"]
+    depends_on: [redis]
+
+  queue3:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment: { REDIS_HOST: redis }
+    command: ["python","-m","src.nodes.queue_node","--id","q3","--port","9003","--ring","q1","q2","q3"]
+    ports: ["9003:9003"]
+    depends_on: [redis]
+
+  cache1:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment: { REDIS_HOST: redis }
+    command: ["python","-m","src.nodes.cache_node","--id","c1","--port","9101","--peers","http://cache2:9102"]
+    ports: ["9101:9101"]
+    depends_on: [redis]
+
+  cache2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+    environment: { REDIS_HOST: redis }
+    command: ["python","-m","src.nodes.cache_node","--id","c2","--port","9102","--peers","http://cache1:9101"]
+    ports: ["9102:9102"]
+    depends_on: [redis]

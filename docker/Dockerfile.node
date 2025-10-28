@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY src ./src
+COPY docs/api_spec.yaml ./docs/api_spec.yaml
+ENV PYTHONPATH=/app
+
+CMD ["python", "-m", "src.nodes.lock_manager", "--id", "n1", "--port", "8001"]

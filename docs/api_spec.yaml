@@ -1,0 +1,127 @@
+openapi: 3.0.3
+info:
+  title: Distributed Sync System APIs
+  version: "1.0.0"
+servers:
+  - url: http://localhost
+paths:
+  /lock/acquire:
+    post:
+      summary: Acquire a distributed lock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resource: {type: string}
+                owner: {type: string}
+                mode: {type: string, enum: [shared, exclusive]}
+              required: [resource, owner]
+      responses:
+        "200": { description: acquired }
+        "409": { description: wait / contention }
+        "503": { description: not leader }
+  /lock/release:
+    post:
+      summary: Release a lock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resource: {type: string}
+                owner: {type: string}
+              required: [resource, owner]
+      responses:
+        "200": { description: released }
+        "503": { description: not leader }
+  /lock/state:
+    get:
+      summary: Inspect lock state
+      responses:
+        "200": { description: ok }
+  /queue/produce:
+    post:
+      summary: Produce a message to the distributed queue (any queue node)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: {type: string}
+                payload: {}
+              required: [payload]
+      responses:
+        "200": { description: enqueued }
+  /queue/consume:
+    get:
+      summary: Consume messages from local shard
+      parameters:
+        - in: query
+          name: group
+          schema: {type: string}
+        - in: query
+          name: consumer
+          schema: {type: string}
+      responses:
+        "200": { description: messages }
+  /queue/ack:
+    post:
+      summary: Ack a message id from this shard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: {type: string}
+                group: {type: string}
+              required: [id]
+      responses:
+        "200": { description: acked }
+  /cache/get/{key}:
+    get:
+      summary: Get value from distributed cache (read-through)
+      parameters:
+        - in: path
+          name: key
+          schema: {type: string}
+          required: true
+      responses:
+        "200": { description: ok }
+  /cache/set:
+    post:
+      summary: Set value and propagate coherence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: {type: string}
+                value: {}
+              required: [key, value]
+      responses:
+        "200": { description: ok }
+  /cache/invalidate:
+    post:
+      summary: Invalidate a key across caches
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key: {type: string}
+              required: [key]
+      responses:
+        "200": { description: ok }
