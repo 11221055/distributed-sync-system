@@ -59,3 +59,6 @@ pytest -q
 locust -f benchmarks/load_test_scenarios.py
 ```
 Baca `benchmarks/load_test_scenarios.py` untuk skenario.
+
+## Link Video
+https://youtu.be/I8OjQni4L08
